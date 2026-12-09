@@ -82,45 +82,60 @@
     ctx.restore();
   }
 
+  // はちわれ猫（たいやきのアバター準拠：黒い顔に細い白の楔ブレイズ、大きな黄緑の目、
+  // ピンクの鼻と耳の内側、オリーブ緑の首輪＋黒い留め具＋橙のたいやきチャーム）
   function drawCat(x, y){
     ctx.save();
     ctx.translate(x, y);
-    // ears
+    // ears (black, pink inner)
     ctx.fillStyle = '#2b2b2b';
     ctx.beginPath();
-    ctx.moveTo(-34, -18); ctx.lineTo(-30, -44); ctx.lineTo(-10, -28); ctx.closePath();
-    ctx.moveTo(34, -18); ctx.lineTo(30, -44); ctx.lineTo(10, -28); ctx.closePath();
+    ctx.moveTo(-34, -16); ctx.lineTo(-29, -46); ctx.lineTo(-8, -27); ctx.closePath();
+    ctx.moveTo(34, -16); ctx.lineTo(29, -46); ctx.lineTo(8, -27); ctx.closePath();
     ctx.fill();
-    // face
+    ctx.fillStyle = '#f2a7bb';
+    ctx.beginPath();
+    ctx.moveTo(-28, -22); ctx.lineTo(-25, -38); ctx.lineTo(-14, -26); ctx.closePath();
+    ctx.moveTo(28, -22); ctx.lineTo(25, -38); ctx.lineTo(14, -26); ctx.closePath();
+    ctx.fill();
+    // face base: black
+    ctx.fillStyle = '#2b2b2b';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 38, 33, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // white blaze: the black parts just above the glabella (wedge tip at y=-23, per the avatar reference), widening to the muzzle
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 38, 32, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, -23);
+    ctx.lineTo(13, 2);
+    ctx.lineTo(19, 16);
+    ctx.quadraticCurveTo(19, 30, 0, 31);
+    ctx.quadraticCurveTo(-19, 30, -19, 16);
+    ctx.lineTo(-13, 2);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#2b2b2b';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    // hachiware patches
-    ctx.fillStyle = '#2b2b2b';
+    // eyes: large, yellow-green, on the black
+    ctx.fillStyle = '#c8d94e';
     ctx.beginPath();
-    ctx.ellipse(-20, -20, 15, 10, -0.5, 0, Math.PI * 2);
-    ctx.ellipse(20, -20, 15, 10, 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    // eyes
-    ctx.fillStyle = '#7a8c1f';
-    ctx.beginPath();
-    ctx.ellipse(-14, -2, 5.5, 7, 0, 0, Math.PI * 2);
-    ctx.ellipse(14, -2, 5.5, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(-19, -5, 7.5, 8.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(19, -5, 7.5, 8.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#1c1c1c';
     ctx.beginPath();
-    ctx.ellipse(-14, -2, 2.2, 4.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(14, -2, 2.2, 4.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-19, -5, 3.2, 5.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(19, -5, 3.2, 5.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    // nose + mouth (open when playing)
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-21, -9, 1.8, 0, Math.PI * 2);
+    ctx.arc(17, -9, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    // nose
     ctx.fillStyle = '#f2a0b5';
     ctx.beginPath();
-    ctx.moveTo(-4, 8); ctx.lineTo(4, 8); ctx.lineTo(0, 13); ctx.closePath();
+    ctx.moveTo(-4.5, 9); ctx.lineTo(4.5, 9); ctx.lineTo(0, 14.5); ctx.closePath();
     ctx.fill();
+    // mouth (open when playing)
     if (state === 'play'){
       var mh = 6;
       if (chomp > 0){
@@ -129,36 +144,38 @@
       }
       ctx.fillStyle = '#a33b4e';
       ctx.beginPath();
-      ctx.ellipse(0, 20, 9, mh, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 21, 9, mh, 0, 0, Math.PI * 2);
       ctx.fill();
       if (chomp > 6){
         // the caught taiyaki, still visible in the mouth for a moment
-        drawTaiyaki(0, 18, 0.5, 0.1);
+        drawTaiyaki(0, 19, 0.5, 0.1);
       }
     } else {
       ctx.strokeStyle = '#2b2b2b';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(-5, 14, 5, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.arc(5, 14, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(-4.5, 15, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(4.5, 15, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.stroke();
     }
     // whiskers
-    ctx.strokeStyle = '#9a9a9a';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(-36, 6); ctx.lineTo(-24, 9);
-    ctx.moveTo(-36, 14); ctx.lineTo(-24, 14);
-    ctx.moveTo(36, 6); ctx.lineTo(24, 9);
-    ctx.moveTo(36, 14); ctx.lineTo(24, 14);
+    ctx.moveTo(-37, 4); ctx.lineTo(-23, 7);
+    ctx.moveTo(-37, 12); ctx.lineTo(-23, 12);
+    ctx.moveTo(37, 4); ctx.lineTo(23, 7);
+    ctx.moveTo(37, 12); ctx.lineTo(23, 12);
     ctx.stroke();
-    // collar + taiyaki charm
-    ctx.strokeStyle = '#3f9e4d';
+    // collar: olive green + black clasp + taiyaki charm
+    ctx.strokeStyle = '#7a8446';
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(0, 26, 26, 0.25 * Math.PI, 0.75 * Math.PI);
+    ctx.arc(0, 24, 27, 0.2 * Math.PI, 0.8 * Math.PI);
     ctx.stroke();
-    drawTaiyaki(0, 44, 0.55, 0);
+    ctx.fillStyle = '#1c1c1c';
+    ctx.fillRect(-7, 42, 14, 7);
+    drawTaiyaki(0, 58, 0.55, 0);
     ctx.restore();
   }
 
