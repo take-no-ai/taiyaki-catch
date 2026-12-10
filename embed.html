@@ -233,11 +233,12 @@
       ctx.font = '18px sans-serif';
       ctx.fillText('ベストスコア ' + best, W / 2, 292);
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('タップでもういちど', W / 2, 352);
+      if (performance.now() - overAt > 800) ctx.fillText('タップでもういちど', W / 2, 352);
     }
   }
 
-  function step(){
+  var overAt = 0;
+  function logic(){
     frame++;
     if (chomp > 0) chomp--;
     catX += (targetX - catX) * 0.35;
@@ -267,27 +268,43 @@
           lives--;
           if (lives <= 0){
             state = 'over';
+            overAt = performance.now();
             if (score > best){
               best = score;
               try { localStorage.setItem('taiyakiCatchBest', String(best)); } catch(e) {}
             }
           }
+          if (state === 'over') break;
         }
       }
     }
-    draw();
-    requestAnimationFrame(step);
   }
+  var lastTs = 0, accMs = 0;
+  function step(ts){
+    requestAnimationFrame(step);
+    if (ts === undefined) ts = performance.now();
+    if (lastTs === 0) lastTs = ts;
+    var dt = ts - lastTs; lastTs = ts;
+    if (dt < 0) dt = 0; if (dt > 250) dt = 250;
+    accMs += dt;
+    var n = 0;
+    while (accMs >= 1000 / 60 && n < 4){ logic(); accMs -= 1000 / 60; n++; }
+    if (n === 4) accMs = 0;
+    if (n > 0) draw();
+  }
+
 
   function pointerX(e){
     var r = cv.getBoundingClientRect();
     return (e.clientX - r.left) * (W / r.width);
   }
   cv.addEventListener('pointermove', function(e){ targetX = pointerX(e); });
+  window.addEventListener('pointermove', function(e){ targetX = pointerX(e); });
   cv.addEventListener('pointerdown', function(e){
+    e.preventDefault();
     targetX = pointerX(e);
     if (state === 'title'){ reset(); state = 'play'; }
-    else if (state === 'over'){ reset(); state = 'play'; }
+    else if (state === 'over'){ if (performance.now() - overAt < 800) return; reset(); state = 'play'; }
   });
 
   reset();
